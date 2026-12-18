@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Mail, Phone, MapPin, Send } from "lucide-react";
+import { X, Mail, MapPin, Send } from "lucide-react";
 import { useState } from "react";
 
 interface ContactModalProps {
@@ -18,7 +18,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
         onClick={onClose}
       />
       
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white rounded-2xl shadow-2xl transform transition-all animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="bg-zinc-900 px-6 py-4 flex items-center justify-between">
@@ -43,18 +43,6 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
             </p>
 
             <div className="space-y-3">
-              <div className="flex items-start gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-100">
-                <div className="p-2 bg-blue-100 text-blue-600 rounded-full shrink-0">
-                  <Phone size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-zinc-500 uppercase">Phone</p>
-                  <a href="tel:+919951040546" className="text-zinc-900 font-medium hover:text-blue-600 transition-colors">
-                    +91 9951040546
-                  </a>
-                </div>
-              </div>
-
               <div className="flex items-start gap-3 p-3 bg-zinc-50 rounded-lg border border-zinc-100">
                 <div className="p-2 bg-blue-100 text-blue-600 rounded-full shrink-0">
                   <Mail size={16} />
@@ -94,7 +82,7 @@ export default function ContactModal({ isOpen, onClose }: ContactModalProps) {
               <textarea 
                 id="message"
                 rows={3}
-                className="w-full rounded-lg border-zinc-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm resize-none"
+                className="w-full rounded-lg border border-zinc-300 p-3 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-base sm:text-sm resize-none"
                 placeholder="How can we help you?"
               ></textarea>
             </div>

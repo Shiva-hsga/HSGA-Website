@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
-  Menu, X, Mail, Phone,
-  LogIn, Footprints, Compass, MountainSnow, ShieldCheck, Crown, 
+  Menu, X, Mail,
+  Footprints, Compass, MountainSnow, ShieldCheck, Crown, 
   HeartPulse, Briefcase, GraduationCap, Ticket, 
-  Landmark, Trophy, ChevronLeft, ChevronRight,
+  Landmark, Trophy, ChevronLeft, ChevronRight, ChevronDown,
 } from "lucide-react";
 import ContactModal from "@/components/ContactModal";
 
@@ -25,62 +25,68 @@ export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const heroImages = [
-    "https://i.ibb.co/s9yvNfxg/CMR-INSTITUTE-OF-TECHNOLOGY.png",
-    "https://i.ibb.co/mFzQQ6B4/CMR-INSTITUTE-OF-TECHNOLOGY.png",
-    "https://i.ibb.co/1DFyvTX/CMR-INSTITUTE-OF-TECHNOLOGY-1.png",
+    "/cmrit-campus.jpg",
+    "/hero-2.png",
+    "/hero-3.png",
   ];
   const [heroIndex, setHeroIndex] = useState(0);
   const [historyExpanded, setHistoryExpanded] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   
   useEffect(() => {
     const t = setInterval(() => setHeroIndex((i) => (i + 1) % heroImages.length), 5000);
     return () => clearInterval(t);
   }, [heroImages.length]);
 
+  const handleHeroTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleHeroTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = touchStartX.current - endX;
+    if (Math.abs(delta) > 40) {
+      setHeroIndex((i) =>
+        delta > 0
+          ? (i + 1) % heroImages.length
+          : (i - 1 + heroImages.length) % heroImages.length
+      );
+    }
+    touchStartX.current = null;
+  };
+
   return (
-    <div className="min-h-screen bg-white text-zinc-900 font-sans selection:bg-blue-100">
+    <div className="min-h-screen bg-white text-zinc-900 font-sans selection:bg-blue-100 overflow-x-hidden">
       <div className="sticky top-0 z-50 w-full">
         <div className="bg-zinc-900 text-zinc-400 text-xs py-2 px-6 hidden md:block">
           <div className="mx-auto max-w-7xl flex justify-between items-center">
             <div className="flex items-center gap-6">
                <span className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer">
-                 <Phone size={12} /> +91 9951040546
-               </span>
-               <span className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer">
                  <Mail size={12} /> hindustanscoutsandguides.cmrit@gmail.com
                </span>
-            </div>
-            <div className="flex items-center gap-4">
-               {/* Portal Login moved to main navbar */}
             </div>
           </div>
         </div>
         <header className="border-b border-zinc-200 bg-white shadow-sm">
-          <div className="mx-auto flex h-20 md:h-24 max-w-7xl items-center justify-between px-6 lg:px-8">
-            <Link href="/" className="flex items-center gap-3 group">
-               <div className="relative h-20 w-20 md:h-24 md:w-24 shrink-0">
+          <div className="mx-auto flex h-20 md:h-24 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+               <div className="relative h-14 w-14 sm:h-20 sm:w-20 md:h-24 md:w-24 shrink-0">
                   <Image 
-                    src="https://res.cloudinary.com/dq2suftps/image/upload/v1722516854/logo_bivaq2.jpg" 
+                    src="/hsga-logo.jpg" 
                     alt="HSG Logo" 
                     fill 
                     className="object-contain" 
                  />
                </div>
 
-               <div className="hidden sm:flex flex-col leading-tight ml-2">
-                 <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest group-hover:text-blue-600 transition-colors">CMRIT Chapter</span>
-                 <span className="text-sm md:text-lg font-bold text-zinc-900 tracking-tight">Hindustan Scouts & Guides Association</span>
+               <div className="flex flex-col leading-tight min-w-0">
+                 <span className="text-[9px] sm:text-[10px] font-bold text-zinc-500 uppercase tracking-widest group-hover:text-blue-600 transition-colors">CMRIT Chapter</span>
+                 <span className="text-xs sm:text-sm md:text-lg font-bold text-zinc-900 tracking-tight truncate sm:whitespace-normal">Hindustan Scouts &amp; Guides Association</span>
                </div>
             </Link>
 
-            <div className="hidden md:flex items-center gap-4">
-               <Link 
-                 href="/login" 
-                 className="flex items-center gap-2 rounded-none bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-colors"
-               >
-                 <LogIn size={16} /> Portal Login
-               </Link>
-
+            <div className="hidden md:flex items-center gap-4 shrink-0">
                <button 
                  onClick={() => setIsContactOpen(true)}
                  className="rounded-none bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-colors flex items-center gap-2"
@@ -90,65 +96,151 @@ export default function Home() {
                </button>
             </div>
 
-            <button 
-              className="xl:hidden p-2 text-zinc-600 hover:bg-zinc-100 rounded-md"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+            <div className="xl:hidden flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsContactOpen(true)}
+                className="md:hidden inline-flex items-center gap-1.5 bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700 transition-colors"
+              >
+                <Mail size={14} />
+                Contact
+              </button>
+              <button 
+                type="button"
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                className="p-2 text-zinc-600 hover:bg-zinc-100 rounded-md"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              >
+                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
 
           {isMobileMenuOpen && (
-            <div className="xl:hidden border-t border-zinc-200 bg-white px-6 py-6 space-y-4 shadow-xl max-h-[80vh] overflow-y-auto">
+            <div className="xl:hidden border-t border-zinc-200 bg-white px-6 py-6 space-y-4 shadow-xl max-h-[80dvh] overflow-y-auto">
               <div className="flex flex-col space-y-2">
                 {NAV_LINKS.map((link) => (
-                  <Link 
-                    key={link.name} 
-                    href={link.href}
-                    className="block px-4 py-3 text-base font-medium text-zinc-600 hover:bg-zinc-50 rounded-lg border-b border-zinc-50 last:border-0"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {link.name}
-                  </Link>
+                  <div key={link.name} className="border-b border-zinc-50 last:border-0">
+                    <Link 
+                      href={link.href}
+                      className="block px-4 py-3 text-base font-medium text-zinc-600 hover:bg-zinc-50 rounded-lg"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      {link.name}
+                    </Link>
+                    {link.name === "Team" && (
+                      <Link
+                        href="/team#state-events"
+                        className="block pl-8 pr-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg mb-1"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        ↳ State Level Events
+                      </Link>
+                    )}
+                  </div>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsContactOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
+              >
+                <Mail size={16} />
+                Contact Us
+              </button>
             </div>
           )}
         </header>
       </div>
       
-      <div className="sticky top-16 md:top-20 z-40 w-full border-y border-zinc-200 bg-zinc-50 backdrop-blur-sm shadow-sm">
+      <div className="hidden xl:block sticky top-16 md:top-20 z-40 w-full border-y border-zinc-200 bg-zinc-50 backdrop-blur-sm shadow-sm">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="h-px bg-linear-to-r from-blue-200 via-zinc-200 to-transparent"></div>
           <nav className="hidden xl:flex items-center gap-1 py-2">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm font-semibold text-zinc-700 px-3 py-2 rounded-md hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
-              >
-                {link.name}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.name === "Team" ? (
+                <div key={link.name} className="relative group">
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-zinc-700 px-3 py-2 rounded-md hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+                  >
+                    {link.name}
+                    <ChevronDown size={14} className="text-zinc-400 group-hover:text-zinc-700 transition-transform group-hover:rotate-180" />
+                  </Link>
+                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-all duration-150 absolute left-0 top-full pt-1 z-50 min-w-52">
+                    <div className="bg-white border border-zinc-200 rounded-lg shadow-lg py-1.5">
+                      <Link
+                        href="/team"
+                        className="block px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 transition-colors"
+                      >
+                        Team Coordinators
+                      </Link>
+                      <Link
+                        href="/team#state-events"
+                        className="block px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 hover:text-blue-600 transition-colors"
+                      >
+                        State Level Events
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className="text-sm font-semibold text-zinc-700 px-3 py-2 rounded-md hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+                >
+                  {link.name}
+                </Link>
+              )
+            )}
           </nav>
         </div>
       </div>
 {/* hero section */}
       <section className="relative w-full bg-black group">
 
-        <div className="relative w-full h-62.5 sm:h-100 md:h-137.5 lg:h-162.5 overflow-hidden">
+        <div
+          className="relative w-full h-[56vw] min-h-[220px] sm:h-[50vw] xl:h-[calc(100vh-11.5rem)] xl:min-h-[500px] xl:max-h-[860px] overflow-hidden touch-pan-y"
+          onTouchStart={handleHeroTouchStart}
+          onTouchEnd={handleHeroTouchEnd}
+        >
           
           <div
             className="flex h-full w-full transition-transform duration-500 ease-out"
             style={{ transform: `translateX(-${heroIndex * 100}%)` }}
           >
             {heroImages.map((src, i) => (
-              <div key={i} className="relative min-w-full h-full">
+              <div key={i} className="relative min-w-full h-full overflow-hidden">
+                {i !== 0 && (
+                  <Image
+                    src={src}
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    className="object-cover object-center blur-2xl scale-110 brightness-90"
+                    sizes="100vw"
+                    quality={50}
+                  />
+                )}
                 <Image
                   src={src}
                   alt={`Banner ${i + 1}`}
                   fill
-                  className="object-contain object-center"
+                  className={i === 0 ? "object-cover object-center" : "object-contain object-center"}
+                  style={
+                    i === 0
+                      ? undefined
+                      : {
+                          maskImage:
+                            "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+                          WebkitMaskImage:
+                            "linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+                        }
+                  }
                   sizes="100vw"
                   priority={i === 0}
                   quality={90}
@@ -161,7 +253,7 @@ export default function Home() {
 
           {/* Navigation Arrows - Smaller & Subtle on Mobile */}
           <button
-            className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 md:p-3 rounded-full bg-black/20 text-white backdrop-blur-sm hover:bg-black/40 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
+            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 md:p-3 rounded-full bg-black/35 text-white backdrop-blur-sm hover:bg-black/55 transition-all opacity-80 xl:opacity-0 xl:group-hover:opacity-100 disabled:opacity-0"
             onClick={() => setHeroIndex((i) => (i - 1 + heroImages.length) % heroImages.length)}
             aria-label="Previous Slide"
           >
@@ -169,7 +261,7 @@ export default function Home() {
           </button>
 
           <button
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 md:p-3 rounded-full bg-black/20 text-white backdrop-blur-sm hover:bg-black/40 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 md:p-3 rounded-full bg-black/35 text-white backdrop-blur-sm hover:bg-black/55 transition-all opacity-80 xl:opacity-0 xl:group-hover:opacity-100 disabled:opacity-0"
             onClick={() => setHeroIndex((i) => (i + 1) % heroImages.length)}
             aria-label="Next Slide"
           >
@@ -177,42 +269,46 @@ export default function Home() {
           </button>
 
           {/* Pagination Dots */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 md:gap-2 z-10">
+          <div className="absolute bottom-2 md:bottom-3 left-1/2 -translate-x-1/2 flex gap-1 md:gap-1.5 z-10">
             {heroImages.map((_, i) => (
               <button
                 key={i}
-                className={`h-1 md:h-1.5 rounded-full transition-all duration-300 ${
-                  heroIndex === i 
-                    ? "w-4 md:w-8 bg-white" 
-                    : "w-1 md:w-1.5 bg-white/50 hover:bg-white/80"
-                }`}
+                className="p-1.5"
                 onClick={() => setHeroIndex(i)}
                 aria-label={`Go to slide ${i + 1}`}
-              />
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    heroIndex === i 
+                      ? "w-5 md:w-8 bg-white" 
+                      : "w-1.5 bg-white/50 hover:bg-white/80"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="history" className="w-full py-20 bg-zinc-50 border-b border-zinc-200 relative">
-        <div className="w-full px-6 md:px-12 lg:px-16">
-          <div className="w-full mb-12 flex flex-col md:flex-row md:items-end justify-between border-b border-zinc-300 pb-6">
+      <section id="history" className="w-full py-14 md:py-20 bg-zinc-50 border-b border-zinc-200 relative">
+        <div className="w-full px-5 sm:px-6 md:px-12 lg:px-16">
+          <div className="w-full mb-10 md:mb-12 flex flex-col md:flex-row md:items-end justify-between border-b border-zinc-300 pb-6">
             <div>
                <div className="inline-flex items-center gap-2 text-blue-600 font-bold uppercase tracking-wider text-sm mb-2">
                   <span className="w-2 h-2 rounded-full bg-blue-600"></span>
                   History
                </div>
-               <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
-                The Origins & Evolution
+               <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
+                The Origins &amp; Evolution
               </h2>
             </div>
-            <p className="md:max-w-md text-right text-zinc-500 mt-4 md:mt-0 italic font-serif">
+            <p className="md:max-w-md text-left md:text-right text-zinc-500 mt-3 md:mt-0 italic font-serif">
               &quot;From the battlefields of 1857 to a global movement.&quot;
             </p>
           </div>
           
           <div className={historyExpanded ? "" : "relative max-h-130 md:max-h-150 overflow-hidden"}>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-16 text-zinc-700 text-sm leading-relaxed text-justify">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-16 text-zinc-700 text-sm leading-relaxed text-left md:text-justify">
               <div className="space-y-4 relative">
                  <p>
                    The name <span className="text-blue-600 font-semibold">Scouting</span> seems to have been inspired by the important and romantic role played by military scouts performing reconnaissance in the times of wars. This idea to <span className="text-blue-600 font-semibold">Robert Baden-Powell</span> was derived from his senior officer Captain Sessile during his young age while posted in British ruled India as captain in Scout unit of English Military. Robert has assigned to dig out the source of Heavy Armed force and inestimable Hindustani warriors during First Independent Movement 1857 sway. Both of them used to visit in Indian social sector and therefore came to learn about the life style and discovered that <span className="text-blue-600 font-semibold">Gurukul</span> system of education pattern and learned that students do acquire academic and non-academic ken simultaneous during the learning tenure.
@@ -268,23 +364,23 @@ export default function Home() {
 
       {/* --- 4. About HSGA (Redesigned: Content Focused) --- */}
       <section id="about" className="relative py-12 bg-slate-50 overflow-hidden">
-        <div className="w-full px-6 md:px-12 lg:px-16">
+        <div className="w-full px-5 sm:px-6 md:px-12 lg:px-16">
           <div className="w-full mb-10 flex flex-col md:flex-row md:items-end justify-between border-b border-zinc-300 pb-6">
             <div>
               <div className="inline-flex items-center gap-2 text-blue-600 font-bold uppercase tracking-wider text-sm mb-2">
                 <span className="w-2 h-2 rounded-full bg-blue-600"></span>
                 About HSGA
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
                 Who We Are
               </h2>
             </div>
-            <p className="md:max-w-md text-right text-zinc-500 mt-4 md:mt-0 italic font-serif">
+            <p className="md:max-w-md text-left md:text-right text-zinc-500 mt-3 md:mt-0 italic font-serif">
               Building character, serving society, leading by example.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-16 text-zinc-700 text-sm leading-relaxed text-justify">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-16 text-zinc-700 text-sm leading-relaxed text-left md:text-justify">
             <div className="space-y-4 relative">
               <p className="text-lg font-bold text-zinc-900">Mission</p>
               <p>
@@ -330,11 +426,11 @@ export default function Home() {
                 <span className="w-2 h-2 rounded-full bg-blue-600"></span>
                 Levels
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-900">
                 The Levels of Leadership
               </h2>
             </div>
-            <p className="md:max-w-md text-right text-zinc-500 mt-4 md:mt-0 italic font-serif">
+            <p className="md:max-w-md text-left md:text-right text-zinc-500 mt-3 md:mt-0 italic font-serif">
               &quot;From entry to excellence — earn, lead, inspire.&quot;
             </p>
           </div>
@@ -564,7 +660,7 @@ export default function Home() {
             <div className="flex flex-col gap-4 max-w-sm">
               <div className="relative h-24 w-24 md:h-28 md:w-28">
                 <Image 
-                  src="https://res.cloudinary.com/dq2suftps/image/upload/v1722516854/logo_bivaq2.jpg" 
+                  src="/hsga-logo.jpg" 
                   alt="HSG Logo" 
                   fill
                   className="object-contain"
@@ -581,15 +677,12 @@ export default function Home() {
                   <a href="mailto:hindustanscoutsandguides.cmrit@gmail.com" className="text-zinc-400 hover:text-blue-600 transition-colors">
                     <Mail size={18} />
                   </a>
-                  <a href="tel:+919951040546" className="text-zinc-400 hover:text-blue-600 transition-colors">
-                    <Phone size={18} />
-                  </a>
                 </div>
               </div>
             </div>
 
             {/* Navigation Links - Tightened spacing */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-12 gap-y-6">
+            <div className="grid grid-cols-2 gap-x-12 gap-y-6">
               <div className="flex flex-col gap-3">
                 <p className="text-[10px] font-black text-zinc-900 uppercase tracking-widest">Main</p>
                 <nav className="flex flex-col gap-2 text-sm text-zinc-500 font-medium">
@@ -604,13 +697,6 @@ export default function Home() {
                   {NAV_LINKS.slice(4).map(link => (
                     <Link key={link.name} href={link.href} className="hover:text-blue-600 transition-colors">{link.name}</Link>
                   ))}
-                </nav>
-              </div>
-              <div className="flex flex-col gap-3 col-span-2 sm:col-span-1">
-                <p className="text-[10px] font-black text-zinc-900 uppercase tracking-widest">Access</p>
-                <nav className="flex flex-col gap-2 text-sm">
-                  <Link href="/login" className="font-bold text-zinc-900 hover:text-blue-600 transition-colors">Portal Login</Link>
-                  <Link href="/register" className="font-bold text-red-600 hover:text-red-700 transition-colors">Join Now</Link>
                 </nav>
               </div>
             </div>

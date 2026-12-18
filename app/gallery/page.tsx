@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ZoomIn, Hash } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ZoomIn, Hash, X } from "lucide-react";
 
 // --- Gallery Data (60+ Items) ---
 const GALLERY_ITEMS = [
@@ -60,12 +61,22 @@ const GALLERY_ITEMS = [
 
 export default function GalleryPage() {
   const years = ["2025", "2024", "2023", "2022"];
+  const [selectedPhoto, setSelectedPhoto] = useState<{ label: string; image: string } | null>(null);
+
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedPhoto(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedPhoto]);
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 pb-24">
+    <div className="min-h-screen bg-white text-zinc-900 pb-20 md:pb-24 overflow-x-hidden">
       {/* --- Navigation --- */}
       <nav className="border-b border-zinc-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-zinc-500 hover:text-sky-600 transition-colors">
             <ArrowLeft size={18} />
             <span className="text-sm font-bold">Back to Home</span>
@@ -76,10 +87,10 @@ export default function GalleryPage() {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-12">
         {/* --- Header --- */}
-        <header className="mb-24 text-center">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight text-zinc-900 mb-4 uppercase">
+        <header className="mb-14 md:mb-24 text-center">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-zinc-900 mb-4 uppercase">
             Our <span className="text-sky-500">Gallery</span>
           </h1>
           <p className="text-zinc-500 max-w-lg mx-auto text-sm md:text-base font-medium">
@@ -89,19 +100,23 @@ export default function GalleryPage() {
 
         {/* --- Loop through Years --- */}
         {years.map((year) => (
-          <section key={year} className="mb-32">
+          <section key={year} className="mb-20 md:mb-32">
             {/* Year Divider */}
-            <div className="text-center mb-20 relative">
-              <h2 className="text-2xl font-black text-zinc-800 relative z-10 bg-white inline-block px-10 tracking-[0.3em]">
+            <div className="text-center mb-12 md:mb-20 relative">
+              <h2 className="text-xl sm:text-2xl font-black text-zinc-800 relative z-10 bg-white inline-block px-6 sm:px-10 tracking-[0.25em] sm:tracking-[0.3em]">
                 {year}
               </h2>
               <div className="absolute top-1/2 left-0 w-full h-[1px] bg-sky-100 -z-0"></div>
             </div>
 
             {/* Photo Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-24 gap-x-12 items-start px-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-14 md:gap-y-24 gap-x-8 md:gap-x-12 items-start px-2">
               {GALLERY_ITEMS.filter((item) => item.year === year).map((item, idx) => (
-                <div key={idx} className="relative group w-full">
+                <div
+                  key={idx}
+                  className="relative group w-full cursor-pointer"
+                  onClick={() => setSelectedPhoto({ label: item.label, image: item.image })}
+                >
                   {/* The Stacked Paper Layers */}
                   <div className="absolute inset-0 translate-x-3 translate-y-3 border border-sky-100 bg-white transition-transform duration-500 group-hover:translate-x-4 group-hover:translate-y-4"></div>
                   <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 border border-sky-100 bg-white shadow-sm transition-transform duration-500 group-hover:translate-x-2 group-hover:translate-y-2"></div>
@@ -115,10 +130,11 @@ export default function GalleryPage() {
                         alt={item.label}
                         className="w-full h-auto block transition-transform duration-1000 group-hover:scale-110"
                         loading="lazy"
-                        onError={(e) => { e.currentTarget.src = "https://via.placeholder.com/600x400?text=HSGA+Moment"; }}
                       />
-                      <div className="absolute inset-0 bg-sky-900/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <ZoomIn size={24} className="text-sky-600" />
+                      <div className="absolute inset-0 bg-sky-900/5 opacity-80 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="bg-white/90 p-2 rounded-full shadow">
+                          <ZoomIn size={20} className="text-sky-600" />
+                        </span>
                       </div>
                     </div>
 
@@ -146,9 +162,38 @@ export default function GalleryPage() {
         </div>
       </div>
 
-      <footer className="text-center text-[10px] text-zinc-300 font-medium uppercase tracking-[0.3em] pb-10">
+      <footer className="text-center text-[10px] text-zinc-300 font-medium uppercase tracking-[0.2em] sm:tracking-[0.3em] pb-10">
         &copy; 2025 HSG CMRIT • All Rights Reserved
       </footer>
+
+      {selectedPhoto && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <div
+            className="relative max-w-4xl w-full max-h-[90dvh] overflow-y-auto bg-white p-2.5 sm:p-3 rounded-sm shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedPhoto(null)}
+              aria-label="Close photo preview"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-zinc-900/90 text-white flex items-center justify-center shadow-lg hover:bg-sky-600 transition-colors"
+            >
+              <X size={18} />
+            </button>
+            <img
+              src={selectedPhoto.image}
+              alt={selectedPhoto.label}
+              className="w-full max-h-[72dvh] object-contain bg-zinc-950"
+            />
+            <p className="mt-2 px-1 text-xs font-medium text-zinc-600 uppercase tracking-wide">
+              {selectedPhoto.label}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

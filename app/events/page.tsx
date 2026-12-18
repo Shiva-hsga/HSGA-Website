@@ -41,7 +41,7 @@ export default function EventsAndDocsPage() {
   const years = ["2025", "2024", "2023", "2022"];
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 pb-24">
+    <div className="min-h-screen bg-white text-zinc-900 pb-20 md:pb-24 overflow-x-hidden">
       
       {/* --- Simple Navigation --- */}
       <nav className="border-b border-zinc-100 bg-white sticky top-0 z-50">
@@ -56,14 +56,14 @@ export default function EventsAndDocsPage() {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-7xl px-6 py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-12">
         
         {/* --- Normal White Header --- */}
-        <header className="mb-24 text-center">
+        <header className="mb-14 md:mb-24 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sky-50 mb-6 text-sky-500">
             <FileText size={32} strokeWidth={1.5} />
           </div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight text-zinc-900 mb-4 uppercase">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-zinc-900 mb-4 uppercase">
             Events & <span className="text-sky-500">Documents</span>
           </h1>
           <p className="text-zinc-500 max-w-lg mx-auto text-sm md:text-base font-medium">
@@ -73,18 +73,18 @@ export default function EventsAndDocsPage() {
 
         {/* --- Loop through Years --- */}
         {years.map((year) => (
-          <section key={year} className="mb-32">
+          <section key={year} className="mb-20 md:mb-32">
             
             {/* Year Divider (NSS Style) */}
-            <div className="text-center mb-20 relative">
-              <h2 className="text-2xl font-black text-zinc-800 relative z-10 bg-white inline-block px-10 tracking-[0.4em]">
+            <div className="text-center mb-12 md:mb-20 relative">
+              <h2 className="text-xl sm:text-2xl font-black text-zinc-800 relative z-10 bg-white inline-block px-6 sm:px-10 tracking-[0.25em] sm:tracking-[0.4em]">
                 {year}
               </h2>
               <div className="absolute top-1/2 left-0 w-full h-[1px] bg-sky-100 -z-0"></div>
             </div>
 
             {/* Document Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-24 gap-x-12 px-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-14 md:gap-y-24 gap-x-8 md:gap-x-12 px-2">
               {DOCUMENTS.filter(doc => doc.year === year).map((doc, idx) => (
                 <div key={idx} className="relative group w-full">
                   

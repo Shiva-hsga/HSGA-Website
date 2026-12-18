@@ -79,9 +79,9 @@ export default function BloodDonorPage() {
   const [date, setDate] = useState<string>("");
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white font-sans">
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white font-sans overflow-x-hidden">
       
-      <div className="lg:w-5/12 relative bg-linear-to-br from-red-700 via-red-800 to-red-950 text-white p-8 lg:p-12 flex flex-col justify-between overflow-hidden lg:h-screen lg:sticky lg:top-0">
+      <div className="lg:w-5/12 relative bg-linear-to-br from-red-700 via-red-800 to-red-950 text-white p-6 sm:p-8 lg:p-12 flex flex-col justify-between overflow-hidden lg:h-screen lg:sticky lg:top-0">
         
         <div className="absolute inset-0 opacity-10 pointer-events-none">
            <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -122,7 +122,7 @@ export default function BloodDonorPage() {
         </div>
       </div>
 
-      <div className="lg:w-7/12 p-8 lg:p-16 overflow-y-auto">
+      <div className="lg:w-7/12 p-5 sm:p-8 lg:p-16 overflow-y-auto">
         <div className="max-w-xl mx-auto">
           
           <div className="mb-10">
@@ -146,7 +146,7 @@ export default function BloodDonorPage() {
                        <input 
                          type="text" 
                          required
-                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
+                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-base sm:text-sm text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
                          placeholder="John Doe"
                          value={fullName}
                          onChange={(e: ChangeEvent<HTMLInputElement>) => setFullName(e.target.value)}
@@ -163,7 +163,7 @@ export default function BloodDonorPage() {
                        <input 
                          type="text" 
                          required
-                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300 uppercase"
+                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-base sm:text-sm text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300 uppercase"
                          placeholder="1CR..."
                          value={studentId}
                          onChange={(e: ChangeEvent<HTMLInputElement>) => setStudentId(e.target.value)}
@@ -182,7 +182,7 @@ export default function BloodDonorPage() {
                        <input 
                          type="tel" 
                          required
-                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
+                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-base sm:text-sm text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
                          placeholder="+91 98765 43210"
                          value={phoneNumber}
                          onChange={(e: ChangeEvent<HTMLInputElement>) => setPhoneNumber(e.target.value)}
@@ -199,7 +199,7 @@ export default function BloodDonorPage() {
                        <input 
                          type="email" 
                          required
-                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
+                         className="w-full bg-transparent border-b-2 border-zinc-200 py-2 pl-7 text-base sm:text-sm text-zinc-900 focus:outline-none focus:border-red-600 transition-all font-medium placeholder-zinc-300"
                          placeholder="you@cmrit.ac.in"
                          value={email}
                          onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
